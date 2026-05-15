@@ -1,0 +1,145 @@
+{
+  "results": [
+    {
+      "sequence": "breakdance",
+      "mask_source": "sam3",
+      "prompts": [
+        "person",
+        "breakdancer"
+      ],
+      "metrics": {
+        "J_M": 0.3879,
+        "J_R": 0.0,
+        "precision": 0.3898,
+        "recall": 0.9875,
+        "n_frames": 40
+      },
+      "output_video": "results/part3_v2_0/davis_extension/breakdance/breakdance_sam3_propainter.mp4"
+    },
+    {
+      "sequence": "camel",
+      "mask_source": "sam3",
+      "prompts": [
+        "camel"
+      ],
+      "metrics": {
+        "J_M": 0.9301,
+        "J_R": 1.0,
+        "precision": 0.9318,
+        "recall": 0.9979,
+        "n_frames": 40
+      },
+      "output_video": "results/part3_v2_0/davis_extension/camel/camel_sam3_propainter.mp4"
+    },
+    {
+      "sequence": "dog",
+      "mask_source": "sam3",
+      "prompts": [
+        "dog"
+      ],
+      "metrics": {
+        "J_M": 0.9541,
+        "J_R": 1.0,
+        "precision": 0.965,
+        "recall": 0.9883,
+        "n_frames": 40
+      },
+      "output_video": "results/part3_v2_0/davis_extension/dog/dog_sam3_propainter.mp4"
+    },
+    {
+      "sequence": "drift-chicane",
+      "mask_source": "sam3",
+      "prompts": [
+        "car"
+      ],
+      "metrics": {
+        "J_M": 0.3599,
+        "J_R": 0.0,
+        "precision": 0.3621,
+        "recall": 0.9823,
+        "n_frames": 40
+      },
+      "output_video": "results/part3_v2_0/davis_extension/drift-chicane/drift-chicane_sam3_propainter.mp4"
+    },
+    {
+      "sequence": "goat",
+      "mask_source": "sam3",
+      "prompts": [
+        "goat"
+      ],
+      "metrics": {
+        "J_M": 0.9266,
+        "J_R": 1.0,
+        "precision": 0.9658,
+        "recall": 0.9582,
+        "n_frames": 40
+      },
+      "output_video": "results/part3_v2_0/davis_extension/goat/goat_sam3_propainter.mp4"
+    },
+    {
+      "sequence": "horsejump-high",
+      "mask_source": "sam3",
+      "prompts": [
+        "horse",
+        "person"
+      ],
+      "metrics": {
+        "J_M": 0.8323,
+        "J_R": 1.0,
+        "precision": 0.8956,
+        "recall": 0.9219,
+        "n_frames": 40
+      },
+      "output_video": "results/part3_v2_0/davis_extension/horsejump-high/horsejump-high_sam3_propainter.mp4"
+    },
+    {
+      "sequence": "kite-surf",
+      "mask_source": "sam3",
+      "prompts": [
+        "person",
+        "kite",
+        "surfboard"
+      ],
+      "metrics": {
+        "J_M": 0.6466,
+        "J_R": 1.0,
+        "precision": 0.8236,
+        "recall": 0.7519,
+        "n_frames": 40
+      },
+      "output_video": "results/part3_v2_0/davis_extension/kite-surf/kite-surf_sam3_propainter.mp4"
+    },
+    {
+      "sequence": "motocross-bumps",
+      "mask_source": "sam3",
+      "prompts": [
+        "person",
+        "motorcycle"
+      ],
+      "metrics": {
+        "J_M": 0.8955,
+        "J_R": 1.0,
+        "precision": 0.8971,
+        "recall": 0.998,
+        "n_frames": 40
+      },
+      "output_video": "results/part3_v2_0/davis_extension/motocross-bumps/motocross-bumps_sam3_propainter.mp4"
+    },
+    {
+      "sequence": "scooter-black",
+      "mask_source": "sam3",
+      "prompts": [
+        "person",
+        "scooter"
+      ],
+      "metrics": {
+        "J_M": 0.568,
+        "J_R": 0.65,
+        "precision": 0.5753,
+        "recall": 0.9709,
+        "n_frames": 40
+      },
+      "output_video": "results/part3_v2_0/davis_extension/scooter-black/scooter-black_sam3_propainter.mp4"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+# Python / editor state
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.vscode/
+.codex/
+.agents/
+
+# Temporary pipeline workspaces
+.work/
+tmp*/
+archive/
+
+# Large datasets and model checkpoints
+data/
+weights/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Large downloaded archives
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+!author-kit-CVPR2026-v1-latex-.zip
+
+# ProPainter local checkpoints if the directory is vendored instead of used as a submodule
+ProPainter/weights/
+
+# LaTeX build products
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.brf
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
+report/*.toc

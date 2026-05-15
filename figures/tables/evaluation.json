@@ -1,0 +1,151 @@
+{
+  "results": [
+    {
+      "scene": "bmx",
+      "method": "part1_yolo",
+      "mask_metrics": {
+        "J_M": 0.2278,
+        "J_R": 0.0,
+        "precision": 0.236,
+        "recall": 0.7357,
+        "mask_coverage_pct": 7.738,
+        "n_frames": 80
+      },
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part1/bmx_part1_yolo.mp4"
+    },
+    {
+      "scene": "bmx",
+      "method": "part2_sam2",
+      "mask_metrics": {
+        "J_M": 0.416,
+        "J_R": 0.1625,
+        "precision": 0.4168,
+        "recall": 0.995,
+        "mask_coverage_pct": 4.313,
+        "n_frames": 80
+      },
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part2/bmx_part2_sam2.mp4"
+    },
+    {
+      "scene": "bmx",
+      "method": "part3_v1_0",
+      "mask_metrics": {
+        "J_M": 0.4493,
+        "J_R": 0.3125,
+        "precision": 0.4505,
+        "recall": 0.9934,
+        "mask_coverage_pct": 3.996,
+        "n_frames": 80
+      },
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part3_v1_0/bmx_part3_v1_0_propainter.mp4"
+    },
+    {
+      "scene": "bmx",
+      "method": "part3_v2_0",
+      "mask_metrics": {
+        "J_M": 0.56,
+        "J_R": 0.7125,
+        "precision": 0.5743,
+        "recall": 0.9572,
+        "mask_coverage_pct": 3.146,
+        "n_frames": 80
+      },
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part3_v2_0/bmx_part3_v2_0_propainter.mp4"
+    },
+    {
+      "scene": "tennis",
+      "method": "part1_yolo",
+      "mask_metrics": {
+        "J_M": 0.5202,
+        "J_R": 0.9429,
+        "precision": 0.8072,
+        "recall": 0.5894,
+        "mask_coverage_pct": 7.574,
+        "n_frames": 70
+      },
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part1/tennis_part1_yolo.mp4"
+    },
+    {
+      "scene": "tennis",
+      "method": "part2_sam2",
+      "mask_metrics": {
+        "J_M": 0.5762,
+        "J_R": 1.0,
+        "precision": 0.9505,
+        "recall": 0.5943,
+        "mask_coverage_pct": 6.564,
+        "n_frames": 70
+      },
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part2/tennis_part2_sam2.mp4"
+    },
+    {
+      "scene": "tennis",
+      "method": "part3_v1_0",
+      "mask_metrics": {
+        "J_M": 0.2957,
+        "J_R": 0.0429,
+        "precision": 0.3728,
+        "recall": 0.6058,
+        "mask_coverage_pct": 17.896,
+        "n_frames": 70
+      },
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part3_v1_0/tennis_part3_v1_0_propainter.mp4"
+    },
+    {
+      "scene": "tennis",
+      "method": "part3_v2_0",
+      "mask_metrics": {
+        "J_M": 0.4195,
+        "J_R": 0.0,
+        "precision": 0.8188,
+        "recall": 0.4689,
+        "mask_coverage_pct": 6.222,
+        "n_frames": 70
+      },
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part3_v2_0/tennis_part3_v2_0_propainter.mp4"
+    },
+    {
+      "scene": "wild",
+      "method": "part1_yolo",
+      "mask_metrics": null,
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part1/wild_part1_yolo.mp4"
+    },
+    {
+      "scene": "wild",
+      "method": "part2_sam2",
+      "mask_metrics": null,
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part2/wild_part2_sam2.mp4"
+    },
+    {
+      "scene": "wild",
+      "method": "part3_v1_0",
+      "mask_metrics": null,
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part3_v1_0/wild_part3_v1_0_propainter.mp4"
+    },
+    {
+      "scene": "wild",
+      "method": "part3_v2_0",
+      "mask_metrics": null,
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part3_v2_0/wild_part3_v2_0_propainter.mp4"
+    },
+    {
+      "scene": "wild",
+      "method": "part3_v2_0_directionC_sd",
+      "mask_metrics": null,
+      "video_eval": "qualitative only (no clean background GT)",
+      "output_video": "results/part3_v2_0/wild_part3_v2_0_directionC_sd.mp4"
+    }
+  ]
+}

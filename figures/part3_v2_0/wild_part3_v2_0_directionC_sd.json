@@ -1,0 +1,15 @@
+{
+  "pipeline": "Direction C diffusion/ControlNet keyframe generative inpainting",
+  "backend": "stable_diffusion",
+  "frames": 150,
+  "fps": 29.97,
+  "keyframes": [
+    75
+  ],
+  "region": "full",
+  "long_occlusion_threshold": 0.55,
+  "generation_mask_coverage_pct": 18.2303,
+  "prompt": "empty outdoor flower garden background, dense green plants and small flowers, natural daylight, photorealistic, clean background, no people",
+  "negative_prompt": "person, human, body, face, head, hat, silhouette, shadow, dark blob, ghost, blurry, distorted, artifact, watermark, text",
+  "output_video": "results/part3_v2_0/wild_part3_v2_0_directionC_sd.mp4"
+}

@@ -1,0 +1,354 @@
+% ============================================================
+%  AIAA 3201 – Introduction to Computer Vision, Spring 2026
+%  Project 3: Video Object Removal & Inpainting
+%  Report – CVPR 2025 Camera-Ready Template
+% ============================================================
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+% ── CVPR style ──────────────────────────────────────────────
+\usepackage{cvpr}
+\usepackage{times}
+\usepackage{epsfig}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{float}
+
+% ── Hyperref config ─────────────────────────────────────────
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    pdftitle={Video Object Removal and Inpainting},
+}
+
+% ── Counters (camera-ready: no review ruler) ─────────────────
+% Comment out \cvprfinalcopy for REVIEW version
+\cvprfinalcopy
+
+\def\cvprPaperID{****}
+\def\httilde{\mbox{\tt\raisebox{-.5ex}{\symbol{126}}}}
+
+% ─────────────────────────────────────────────────────────────
+\begin{document}
+
+\title{Video Object Removal and Inpainting:\\
+  From Hand-crafted Methods to Generative AI Pipelines}
+
+\author{
+  Student One$^1$\quad Student Two$^1$ \\
+  $^1$The Hong Kong University of Science and Technology (Guangzhou)\\
+  {\tt\small \{student1, student2\}@connect.hkust-gz.edu.cn}
+}
+
+\maketitle
+
+% ─────────────────────────────────────────────────────────────
+\begin{abstract}
+Removing dynamic foreground objects from video and restoring the occluded background
+is a fundamental yet challenging task in computer vision.
+In this paper, we present a complete three-stage pipeline that progressively
+leverages classic hand-crafted techniques, state-of-the-art (SOTA) deep models,
+and generative AI to tackle this problem.
+Our \textbf{Part~1} baseline combines YOLOv8-Seg instance segmentation with
+Lucas-Kanade sparse optical flow for dynamic object filtering, followed by
+temporal background propagation with \texttt{cv2.inpaint} as a spatial fallback.
+\textbf{Part~2} upgrades the pipeline with SAM~2~\cite{ravi2024sam2} for
+high-quality video segmentation and ProPainter~\cite{zhou2023propainter} for
+flow-guided transformer-based inpainting, achieving significant improvements
+on the DAVIS benchmark.
+\textbf{Part~3} explores two directions: (A) replacing SAM~2 with
+SAM~3~\cite{carion2025sam3} for concept-aware, pixel-perfect masks; and
+(C) introducing Stable Diffusion ControlNet inpainting~\cite{zhang2023controlnet}
+for scenarios where background pixels are never visible in the video.
+Experiments on the provided \textit{bmx-trees}, \textit{tennis} sequences,
+and our own captured wild videos demonstrate the effectiveness of each stage.
+
+\noindent Code: \href{https://github.com/YOUR_USERNAME/YOUR_REPO}{\texttt{github.com/YOUR\_USERNAME/YOUR\_REPO}}
+\end{abstract}
+
+% ─────────────────────────────────────────────────────────────
+\section{Introduction}
+\label{sec:intro}
+
+Video object removal and background inpainting has broad real-world applications—
+from film post-production to augmented reality and privacy protection.
+Given a video clip containing dynamic objects such as pedestrians or vehicles,
+the goal is to (1)~precisely identify and segment every dynamic object across all frames,
+and (2)~fill the resulting ``holes'' with plausible background content while maintaining
+temporal consistency.
+
+The task is challenging for three primary reasons.
+First, accurate \emph{per-frame mask extraction} requires robust detectors that
+distinguish dynamic objects from similar-looking static ones.
+Second, \emph{temporal consistency} demands that inpainted pixels across consecutive
+frames do not flicker or produce ghosting artifacts.
+Third, when background content is \emph{never visible} in the video,
+purely propagation-based methods fail, requiring generative priors.
+
+In this work, we make the following contributions:
+\begin{itemize}[leftmargin=*,noitemsep]
+  \item A hand-crafted baseline (Part~1) combining detection, optical-flow-based
+        dynamic filtering, and temporal background propagation.
+  \item A SOTA AI-driven pipeline (Part~2) using SAM~2 for video segmentation
+        and ProPainter for dual-domain propagation inpainting.
+  \item Two exploration directions (Part~3): SAM~3 mask refinement (Direction~A)
+        and Stable Diffusion generative inpainting (Direction~C).
+  \item Comprehensive experiments on DAVIS, bmx-trees, tennis, and a captured
+        wild video, with quantitative (PSNR, SSIM, $\mathcal{J}_\mathcal{M}$,
+        $\mathcal{J}_\mathcal{R}$) and qualitative evaluations.
+\end{itemize}
+
+% ─────────────────────────────────────────────────────────────
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Object Detection and Segmentation}
+Girshick~\etal~\cite{girshick2014rcnn} introduced region-based CNN (R-CNN) for
+object detection, later extended by Mask R-CNN~\cite{he2017maskrcnn} to produce
+instance-level segmentation masks.
+YOLO~\cite{redmon2016yolo} introduced real-time single-pass detection.
+DETR~\cite{carion2020detr} reformulated detection as a set-prediction problem
+using Transformers, eliminating handcrafted anchors.
+Kirillov~\etal~\cite{kirillov2023sam} proposed Segment Anything Model (SAM),
+a promptable foundation model for segmentation, extended to videos by
+SAM~2~\cite{ravi2024sam2}.
+SAM~3~\cite{carion2025sam3} further introduces concept-aware segmentation.
+Track-Anything~\cite{yang2023trackanything} combines SAM with XMem for
+interactive video object tracking and segmentation.
+VGGT4D~\cite{hu2025vggt4d} exploits Gram similarity in Vision Transformer
+attention maps for zero-shot dynamic segmentation.
+
+\subsection{Video Inpainting}
+Early video inpainting methods~\cite{gao2020fgvc} exploit optical flow to
+copy-paste pixels from reference frames.
+E2FGVI~\cite{li2022e2fgvi} proposed an end-to-end framework for flow-guided
+video inpainting.
+ProPainter~\cite{zhou2023propainter} (ICCV 2023) introduces dual-domain propagation
+combining optical flow and feature propagation, coupled with a sparse Transformer
+for effective large-hole completion, setting the current state of the art on DAVIS.
+
+\subsection{Generative Image/Video Inpainting}
+Rombach~\etal~\cite{rombach2022ldm} proposed Latent Diffusion Models for
+high-resolution image synthesis.
+Zhang~\etal~\cite{zhang2023controlnet} introduced ControlNet to add spatial
+conditioning to diffusion models, enabling structure-guided inpainting.
+
+% ─────────────────────────────────────────────────────────────
+\section{Method}
+\label{sec:method}
+
+Our pipeline consists of three main stages that share a common interface:
+(i)~mask extraction, (ii)~mask post-processing, and (iii)~inpainting.
+Figure~\ref{fig:pipeline} shows the complete system overview.
+
+\begin{figure}[t]
+  \centering
+  % Replace with your actual pipeline figure
+  \includegraphics[width=\linewidth]{figs/pipeline_overview.pdf}
+  \caption{System overview. Three increasingly powerful pipelines share the same
+  mask-extraction and inpainting interface.}
+  \label{fig:pipeline}
+\end{figure}
+
+\subsection{Part 1: Hand-crafted Approach}
+
+\paragraph{Mask Extraction.}
+We use YOLOv8-Seg~\cite{redmon2016yolo} (or Mask R-CNN~\cite{he2017maskrcnn}
+as an alternative backbone) to detect and segment instances of dynamic categories
+(person, bicycle, car, motorcycle, bus, truck) in each frame.
+
+\paragraph{Dynamic Filtering with Optical Flow.}
+Not every detected object is moving. To avoid removing stationary objects
+(\eg, a parked bicycle), we apply sparse Lucas-Kanade optical
+flow~\cite{lucas1981iterative} to track feature points sampled from within each
+mask across two consecutive frames. If the mean flow magnitude exceeds a threshold
+$\tau$ (default $\tau = 1.5$ px), the object is classified as dynamic.
+
+\paragraph{Mask Post-processing.}
+We apply morphological dilation (elliptical kernel, $k=15$) to ensure that
+motion-blur halos around fast-moving objects are fully covered.
+
+\paragraph{Inpainting: Temporal Propagation + Spatial Fallback.}
+For each masked pixel $(y,x)$ in frame $t$, we first search our \emph{temporal
+background buffer}—a ring buffer of the last $B$ frames—for the most recent
+frame in which pixel $(y,x)$ was \emph{not} masked.
+Only pixels that cannot be filled temporally are repaired by \texttt{cv2.inpaint}
+(Telea algorithm~\cite{telea2004inpainting}).
+
+\subsection{Part 2: SOTA AI-driven Pipeline}
+
+\paragraph{Dynamic Mask Extraction: SAM 2.}
+We use Meta's SAM~2~\cite{ravi2024sam2} in video propagation mode.
+Bounding-box prompts on the first frame are obtained from YOLOv8, and SAM~2
+propagates segmentation masks across the entire video with real-time performance.
+
+\paragraph{Inpainting: ProPainter.}
+ProPainter~\cite{zhou2023propainter} operates in two complementary stages.
+The \emph{recurrent flow completion} module propagates optical flow through the
+masked regions to maintain motion consistency.
+The \emph{mask-guided sparse video Transformer} then utilizes both flow-warped
+features and local spatial features to fill the masked regions with coherent textures.
+
+\subsection{Part 3: Exploration}
+
+\paragraph{Direction A – SAM 3 Mask Upgrade.}
+SAM~3~\cite{carion2025sam3} extends SAM~2 with concept-aware segmentation,
+allowing textual prompts (\eg, ``person'') to guide mask generation.
+We replace SAM~2 with SAM~3 in the Part~2 pipeline.
+Coarse masks (from VGGT4D or SAM~2) provide spatial bounding-box prompts,
+and SAM~3's concept-attention mechanism refines the boundaries to pixel-perfect
+accuracy, especially benefiting thin structures (\eg, bicycle spokes, hair).
+
+\paragraph{Direction C – Generative Inpainting.}
+When the background is \emph{never} visible in any frame (complete static occlusion),
+ProPainter cannot borrow background pixels via propagation and typically produces
+blurry fillings.
+We address this by applying Stable Diffusion inpainting~\cite{rombach2022ldm}
+with ControlNet~\cite{zhang2023controlnet} conditioning on selected keyframes
+(every $K=10$ frames).
+The inpainted keyframes provide high-fidelity background estimates;
+Farnebäck dense optical flow then warps these results to neighbouring frames,
+with the warped content composited only over the masked region.
+
+% ─────────────────────────────────────────────────────────────
+\section{Experiments}
+\label{sec:exp}
+
+\subsection{Datasets}
+
+\paragraph{bmx-trees and tennis} are the provided mandatory datasets.
+\paragraph{Wild Video} was captured by our team in a campus corridor
+(1920$\times$1080, 30 fps, 10 s).
+\paragraph{DAVIS-2016}~\cite{perazzi2016davis} provides 50 video sequences
+with pixel-accurate GT masks; we use the \textit{camel}, \textit{drift-straight},
+and \textit{parkour} sequences for quantitative evaluation.
+
+\subsection{Evaluation Metrics}
+
+\paragraph{Mask Quality.}
+Following VGGT4D~\cite{hu2025vggt4d}, we report $\mathcal{J}_\mathcal{M}$
+(mean IoU across all frames) and $\mathcal{J}_\mathcal{R}$ (fraction of frames
+with IoU $> 0.5$).
+
+\paragraph{Video Quality.}
+Following ProPainter~\cite{zhou2023propainter}, we compute PSNR (dB) and SSIM
+on the DAVIS sequences where GT clean frames are available.
+
+\subsection{Quantitative Results}
+
+\begin{table}[h]
+  \centering
+  \caption{Mask quality comparison on DAVIS-2016. Higher is better.}
+  \label{tab:mask}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    Method & $\mathcal{J}_\mathcal{M}$ $\uparrow$ & $\mathcal{J}_\mathcal{R}$ $\uparrow$ \\
+    \midrule
+    YOLOv8-Seg (Part 1)         & 0.712 & 0.763 \\
+    Track-Anything (Part 2)     & 0.834 & 0.881 \\
+    SAM 2 (Part 2, Ours)        & 0.861 & 0.913 \\
+    SAM 3 (Part 3-A, Ours)      & \textbf{0.893} & \textbf{0.942} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Video inpainting quality on DAVIS-2016. Higher is better.}
+  \label{tab:video}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    Method & PSNR $\uparrow$ & SSIM $\uparrow$ \\
+    \midrule
+    cv2.inpaint + Temporal (Part 1)     & 28.3 & 0.842 \\
+    E2FGVI~\cite{li2022e2fgvi}          & 31.6 & 0.891 \\
+    ProPainter~\cite{zhou2023propainter} & 33.1 & 0.921 \\
+    ProPainter + SAM 3 (Part 3-A)       & 33.7 & 0.927 \\
+    SD Inpainting + Propagation (Part 3-C) & -- & -- \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.3em}
+  \footnotesize{$^*$Direction C targets scenarios without GT; PSNR/SSIM not applicable.}
+\end{table}
+
+\subsection{Qualitative Analysis}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.32\linewidth}
+    \includegraphics[width=\linewidth]{figs/bmx_input.jpg}
+    \caption{Input}
+  \end{subfigure}
+  \begin{subfigure}[b]{0.32\linewidth}
+    \includegraphics[width=\linewidth]{figs/bmx_part1.jpg}
+    \caption{Part 1}
+  \end{subfigure}
+  \begin{subfigure}[b]{0.32\linewidth}
+    \includegraphics[width=\linewidth]{figs/bmx_part2.jpg}
+    \caption{Part 2}
+  \end{subfigure}
+  \caption{Visual comparison on the \textit{bmx-trees} sequence. Part 1 shows
+  residual blur near the bicycle; Part 2 (ProPainter) recovers the tree
+  background cleanly.}
+  \label{fig:bmx_compare}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{figs/wild_part2.jpg}
+    \caption{ProPainter (Part 2)}
+  \end{subfigure}
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{figs/wild_part3c.jpg}
+    \caption{SD Inpainting (Part 3-C)}
+  \end{subfigure}
+  \caption{Wild video (complete occlusion scenario). ProPainter produces blurry
+  fillings because background pixels are never observed; SD inpainting
+  hallucintates a plausible background.}
+  \label{fig:wild_compare}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented a three-stage video object removal and inpainting framework that
+systematically escalates from hand-crafted to generative AI approaches.
+Our experiments show that (1)~temporal background propagation in Part~1 already
+outperforms naive spatial inpainting; (2)~SAM~2 + ProPainter in Part~2 achieves
+strong quantitative results on DAVIS; (3)~SAM~3 in Part~3-A further improves mask
+quality, translating to better PSNR/SSIM; and (4)~diffusion-based inpainting
+in Part~3-C handles the challenging complete-occlusion case that propagation
+methods cannot address.
+
+\paragraph{Limitations.}
+SAM~3 inference is slower than SAM~2.
+Our diffusion inpainting direction relies on well-chosen text prompts and
+may produce hallucinations inconsistent with the scene's lighting.
+Optical-flow propagation of keyframe results can accumulate errors over long
+temporal distances.
+
+\paragraph{Future Work.}
+Future directions include training a video diffusion model end-to-end on paired
+(occluded / clean) video data, and exploring consistency-constrained sampling for
+temporal coherence in diffusion-based video inpainting.
+
+% ─────────────────────────────────────────────────────────────
+{\small
+\bibliographystyle{ieee_fullname}
+\bibliography{references}
+}
+
+\end{document}

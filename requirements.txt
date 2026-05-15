@@ -1,0 +1,44 @@
+# Core numerical / CV stack
+# Tested in conda env `cv` with numpy 2.2.6, opencv-python 4.13.0.92,
+# Pillow 12.2.0, scipy 1.15.3, and scikit-image 0.25.2.
+numpy>=2.2
+opencv-python>=4.13
+Pillow>=12.0
+scipy>=1.15
+scikit-image>=0.25
+tqdm>=4.65
+matplotlib>=3.7
+pandas>=2.0
+
+# PyTorch stack
+# Tested with CUDA build torch 2.5.1+cu121 and torchvision 0.20.1+cu121.
+torch>=2.5
+torchvision>=0.20
+einops>=0.7
+
+# Part 1 / Part 2 mask extraction
+ultralytics>=8.4
+
+# Part 2 and Part 3 v1.0
+# The course environment used SAM2 from source:
+sam2 @ git+https://github.com/facebookresearch/sam2.git
+
+# Part 3 v1.0 prompt-driven detector
+groundingdino-py
+timm>=0.9
+
+# Part 3 v2.0 SAM3(ModelScope) and Direction C diffusion
+transformers>=5.8
+diffusers>=0.27
+accelerate>=1.13
+huggingface-hub>=1.14
+safetensors>=0.4
+modelscope>=1.18
+
+# Note: the tested cv environment uses diffusers 0.27.2 with
+# huggingface-hub 1.14.0. `part3_v2_0/part3_wild_direction_c.py` patches the
+# removed `cached_download` symbol before importing diffusers.
+
+# Video IO / ProPainter support
+imageio>=2.34
+imageio-ffmpeg>=0.4
